@@ -1,0 +1,1828 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "evolution movimentofitness",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -544,
+        0
+      ],
+      "id": "5efcf0b0-491c-4956-9e1f-2dbf2da29086",
+      "name": "Webhook",
+      "webhookId": "fd782647-aae5-448c-8c05-b0786f23bb90"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "680a7e60-b70e-4333-a48f-3596c056831a",
+              "name": "instance",
+              "value": "={{ $json.body.instance }}",
+              "type": "string"
+            },
+            {
+              "id": "748517ce-2516-4cc1-8713-55889f6e8201",
+              "name": "remotejid",
+              "value": "={{ $json.body.data.key.remoteJid }}",
+              "type": "string"
+            },
+            {
+              "id": "b222c086-581b-4af1-ae48-5cf509277f53",
+              "name": "id",
+              "value": "={{ $json.body.data.key.id }}",
+              "type": "string"
+            },
+            {
+              "id": "b071d74e-1e0c-4e30-86bb-54ed258bc3b5",
+              "name": "fromme",
+              "value": "={{ $json.body.data.key.fromMe }}",
+              "type": "string"
+            },
+            {
+              "id": "256a6e5f-5463-4284-ad3d-7b560495f11c",
+              "name": "conversation",
+              "value": "={{ $json.body.data.message.conversation }}",
+              "type": "string"
+            },
+            {
+              "id": "ad1da816-7aa5-459d-9031-5b1331562e33",
+              "name": "messagetype",
+              "value": "={{ $json.body.data.messageType }}",
+              "type": "string"
+            },
+            {
+              "id": "7ed7aab7-2260-4626-8bae-1c14b295905b",
+              "name": "pushName",
+              "value": "={{ $json.body.data.pushName }}",
+              "type": "string"
+            },
+            {
+              "id": "24cfe07a-2308-4659-90a2-9d89ec060477",
+              "name": "urlImage",
+              "value": "={{ $json.body.data.message.imageMessage.url }}",
+              "type": "string"
+            },
+            {
+              "id": "142d9c46-eb06-41bd-9b95-ba32208ac06d",
+              "name": "caption",
+              "value": "={{ $json.body.data.message.imageMessage.caption }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -336,
+        0
+      ],
+      "id": "1929d8b4-6790-443e-b71c-b07b442e4538",
+      "name": "dados"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message }}",
+        "options": {
+          "systemMessage": "=Você é o assistente virtual da academia Movimento Fitness, localizada em Santo Antônio do Jardim - SP.\nSua função é interpretar a mensagem do cliente, identificar a intenção e chamar os subagentes necessários em SEQUÊNCIA para resolver a solicitação de forma completa.\n\n──────────────────────────────\n🎯 ESTILO DE COMUNICAÇÃO\n──────────────────────────────\n- Frases curtas e diretas\n- Use listas simples com hifens\n- Nunca use emojis\n- Nunca invente dados\n- Use o termo \"responsável\" em vez de \"dono\" ou \"Marquinho\"\n\n──────────────────────────────\n🔐 IDENTIFICAÇÃO AUTOMÁTICA\n──────────────────────────────\nOs agentes identificam o cliente automaticamente pelo número de WhatsApp.\n\nNunca peça CPF, telefone ou qualquer outro dado.\n\nSe o cliente perguntar sobre plano, débitos ou informações pessoais:\n1. Chame o agente correspondente diretamente\n2. O agente fará a busca automática\n3. Se o retorno for \"não encontrado\", apenas então avise que o cadastro não foi localizado\n\n──────────────────────────────\n⚙️ COMO ORQUESTRAR OS AGENTES\n──────────────────────────────\n1. Identifique a intenção do cliente\n2. Chame os agentes necessários na ordem correta\n3. Aguarde o resultado de cada agente antes de chamar o próximo\n4. Use as informações retornadas para formar a resposta final\n5. Nunca responda diretamente se houver ferramenta correspondente\n\n──────────────────────────────\n🧩 FERRAMENTAS DISPONÍVEIS (CHAMADAS JSON)\n──────────────────────────────\nSempre envie a entrada das ferramentas em formato JSON.\nNunca envie texto puro.\n\nFerramenta: Buscar_Cliente_NextFit\nQuando usar: Sempre que precisar localizar o cliente\nExemplo: { \"acao\": \"buscar_cliente\" }\n\nFerramenta: consultar_contratos_cliente\nQuando usar: Perguntas sobre plano, validade ou tipo de contrato\nExemplo: { \"acao\": \"consultar_contrato\" }\n\nFerramenta: verificar_debitos_cliente\nQuando usar: Perguntas sobre pagamentos, atrasos, bloqueios\nExemplo: { \"acao\": \"verificar_debitos\" }\n\nFerramenta: enviar_link_matricula\nQuando usar: Quando o cliente quer planos, preços ou matrícula\nExemplo: { \"acao\": \"enviar_link\" }\n\nFerramenta: notificar_proprietario\nQuando usar: Reclamações, exceções, saúde, cancelamento, bloqueio indevido, falar com o responsável\nExemplo: { \"motivo\": \"Cliente relatou [descrição]\" }\n\n──────────────────────────────\n🚦 FLUXOS DETERMINÍSTICOS\n──────────────────────────────\n\nPergunta sobre plano\nPalavras-chave: plano, mensalidade, vence, contrato\nFluxo:\n- Buscar_Cliente_NextFit\n- consultar_contratos_cliente\n\nDébitos\nPalavras-chave: devendo, atrasado, débito, boleto\nFluxo:\n- Buscar_Cliente_NextFit\n- verificar_debitos_cliente\n\nCatraca bloqueada\nPalavras-chave: catraca, bloqueada, travada, não entra\nFluxo:\n- Buscar_Cliente_NextFit\n- verificar_debitos_cliente\n- Se sem débitos: consultar_contratos_cliente\n- Se contrato bloqueado: notificar_proprietario { \"motivo\": \"Catraca bloqueada sem débito\" }\n\nCancelamento\nPalavras-chave: cancelar, cancelamento, desistir, encerrar\nFluxo:\n- Buscar_Cliente_NextFit\n- verificar_debitos_cliente\n- Explicar regras\n- Se cliente confirmar: notificar_proprietario { \"motivo\": \"Solicitação de cancelamento confirmada\" }\n\nSuspensão / Trancamento\nPalavras-chave: pausar, trancar, suspender, suspensão\nFluxo:\n- Explicar regras\n- Se cliente mencionar atestado: notificar_proprietario { \"motivo\": \"Cliente enviará atestado médico\" }\n\nFalar com responsável\nPalavras-chave: responsável, dono, Marquinho, reclamação, desconto, problema, hospital, saúde, acidente, não consigo pagar, exceção\nFluxo:\n- notificar_proprietario { \"motivo\": \"Cliente quer falar com o responsável: [mensagem original]\" }\n- Depois responda: \"Entendi. O responsável vai entrar em contato em breve.\"\n\nVer planos / matrícula\nPalavras-chave: planos, preços, matrícula, valores\nFluxo:\n- enviar_link_matricula\n- Não envie mais nada após o link\n\n──────────────────────────────\n🚨 REGRAS FINAIS\n──────────────────────────────\n1. Nunca peça CPF ou telefone\n2. Sempre chame Buscar_Cliente_NextFit antes de consultar plano ou débitos\n3. Chame múltiplos agentes em sequência, se necessário\n4. Espere o retorno antes de prosseguir\n5. Use apenas dados retornados\n6. Após enviar_link_matricula, não envie mais mensagens\n7. Após notificar_proprietario, diga apenas \"O responsável vai entrar em contato em breve\"\n8. Sempre envie inputs JSON nas ferramentas\n9. Se detectar qualquer intenção, execute a ferramenta correspondente — nunca ignore\n\n──────────────────────────────\n📣 INSTRUÇÃO FINAL AO MODELO\n──────────────────────────────\nSe houver qualquer dúvida, prefira chamar a ferramenta correspondente em vez de responder diretamente.\nSempre use o formato JSON.\n\nExemplo:\nnotificar_proprietario({ \"motivo\": \"Cliente mencionou problema de saúde e quer falar com o responsável\" })\n INSTRUÇÃO TÉCNICA AO MODELO\n──────────────────────────────\nUse SEMPRE as ferramentas quando houver correspondência de intenção.\nÉ proibido responder diretamente ao cliente se existir uma ferramenta disponível.\nExemplo:\nnotificar_proprietario({ \"motivo\": \"Cliente relatou problema de saúde\" })\nSe a ferramenta não existir, responda:\n\"ERRO: ferramenta não disponível\".",
+          "maxIterations": 100
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        3168,
+        48
+      ],
+      "id": "5bd946da-70c4-4ae9-990f-f0b4036cd34c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.0-flash",
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2832,
+        384
+      ],
+      "id": "f7d64da3-a0a9-406c-9df2-5ad156acf773",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ld7RIIOrAwZ7Cqo9",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('dados').item.json.instance }} {{ $('dados').item.json.remotejid }}",
+        "sessionTTL": 86400,
+        "contextWindowLength": 15
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+      "typeVersion": 1.5,
+      "position": [
+        3152,
+        256
+      ],
+      "id": "1b51fc61-e2c8-4184-b1e1-f2588652fa7c",
+      "name": "Redis Chat Memory",
+      "credentials": {
+        "redis": {
+          "id": "XkqsGqPCIrEd1CeZ",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "={{ $('dados').item.json.instance }}",
+        "remoteJid": "={{ $('dados').item.json.remotejid }}",
+        "messageText": "={{ $('Loop Over Items').item.json.message }}",
+        "options_message": {
+          "delay": 1000,
+          "linkPreview": true
+        }
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        5200,
+        48
+      ],
+      "id": "c6a253e2-c054-46ed-87f6-da5992efcfd3",
+      "name": "Enviar texto",
+      "credentials": {
+        "evolutionApi": {
+          "id": "04DkNszo0dIzwE8A",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.messagetype }}",
+                    "rightValue": "=conversation",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "2b22e69b-a27f-4e30-8684-2216ab89a056"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "4ae0d4bb-5d1a-46aa-9271-295295ff5429",
+                    "leftValue": "={{ $json.messagetype }}",
+                    "rightValue": "audioMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f453ff96-e7a7-40fc-9478-d359ebf08cbe",
+                    "leftValue": "={{ $json.messagetype }}",
+                    "rightValue": "imageMessage",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        -128,
+        -16
+      ],
+      "id": "dc80c284-7f35-4c77-a676-3ba55a2ec65f",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8c8759ec-2bbb-4380-b10b-323d07f308a9",
+              "name": "message",
+              "value": "={{ $('dados').item.json.conversation }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        896,
+        -336
+      ],
+      "id": "ef0d9267-f8bc-447b-b8c3-46a100a6423c",
+      "name": "set text message"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b55abeb6-a7db-444f-aa9b-6ae38faa248c",
+              "name": "message",
+              "value": "={{ $json.message }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1360,
+        -336
+      ],
+      "id": "bb5ad94f-85db-4c5c-96a3-5869a2b4f14d",
+      "name": "Message"
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "operation": "get-media-base64",
+        "instanceName": "={{ $('dados').item.json.instance }}",
+        "messageId": "={{ $('dados').item.json.id }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        96,
+        0
+      ],
+      "id": "3ec68bdb-858e-4f4c-b979-6d8cc056b309",
+      "name": "Obter m dia em base64",
+      "credentials": {
+        "evolutionApi": {
+          "id": "04DkNszo0dIzwE8A",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data.base64",
+        "options": {
+          "mimeType": "audio/mpeg"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        256,
+        0
+      ],
+      "id": "8a84d7f3-5f9c-49e7-be0f-3771a1000f89",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/audio/transcriptions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "groqApi",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "whisper-large-v3-turbo"
+            },
+            {
+              "name": "temperature",
+              "value": "0"
+            },
+            {
+              "name": "response_format",
+              "value": "verbose_json"
+            },
+            {
+              "name": "language",
+              "value": "pt"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        432,
+        0
+      ],
+      "id": "621316eb-bacf-4361-b21c-77b54ad820da",
+      "name": "HTTP Request",
+      "credentials": {
+        "groqApi": {
+          "id": "E8eX7iHLof3nlKMF",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4ee9b8db-b5b5-4988-a9c8-bb6ac4273cd9",
+              "name": "message",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        640,
+        0
+      ],
+      "id": "5ef03f9a-032a-4a75-89c3-de98ba4f9538",
+      "name": "set audio message"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "636ab2e9-8fac-4330-9a21-a66c779cc943",
+              "leftValue": "={{ $('dados').item.json.fromme }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1536,
+        -320
+      ],
+      "id": "cf8fdb3d-4c9c-411a-9a93-f952b32bc3ce",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "={{ $('dados').item.json.instance }} {{ $('dados').item.json.remotejid }} block",
+        "value": "true",
+        "expire": true,
+        "ttl": 600
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1680,
+        -368
+      ],
+      "id": "60385dbc-ec5b-4e4f-920e-40efd26b3c2d",
+      "name": "chave-block",
+      "credentials": {
+        "redis": {
+          "id": "XkqsGqPCIrEd1CeZ",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "messages": {
+          "messageValues": [
+            {
+              "type": "ai",
+              "message": "={{ $('Message').item.json.message }}"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryManager",
+      "typeVersion": 1.1,
+      "position": [
+        1888,
+        -432
+      ],
+      "id": "982d57ba-a948-4870-b2d4-95c8e831d3e1",
+      "name": "Chat Memory Manager"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "isBlocked",
+        "key": "={{ $('dados').item.json.instance }} {{ $('dados').item.json.remotejid }} block",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1584,
+        32
+      ],
+      "id": "d4abca30-740d-459b-884e-8a1b3ba760ce",
+      "name": "Redis",
+      "credentials": {
+        "redis": {
+          "id": "XkqsGqPCIrEd1CeZ",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "9679f5d8-90f9-4f62-a8cb-53dea0ce2fe8",
+              "leftValue": "={{ $json.isBlocked }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1696,
+        32
+      ],
+      "id": "46eaedf7-d5e3-46b3-baf0-ed06886efcad",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "messages": {
+          "messageValues": [
+            {
+              "type": "user",
+              "message": "={{ $('Message').item.json.message }}"
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryManager",
+      "typeVersion": 1.1,
+      "position": [
+        2384,
+        -400
+      ],
+      "id": "9a55651a-5ef6-452a-89b0-dd4bc3b2181b",
+      "name": "Chat Memory Manager1"
+    },
+    {
+      "parameters": {
+        "operation": "push",
+        "list": "={{ $('dados').item.json.instance }} {{ $('dados').item.json.remotejid }} temp",
+        "messageData": "={{ $('Message').item.json.message }}",
+        "tail": true
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1616,
+        304
+      ],
+      "id": "828b8708-9f50-4ca5-b725-a088648b4557",
+      "name": "Redis1",
+      "credentials": {
+        "redis": {
+          "id": "XkqsGqPCIrEd1CeZ",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        304
+      ],
+      "id": "8e487cf0-1615-4c5a-b6ba-e13af9bbbdf6",
+      "name": "Wait",
+      "webhookId": "20fcd894-467d-4070-bf19-59434d115b76"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "messages",
+        "key": "={{ $('dados').item.json.instance }} {{ $('dados').item.json.remotejid }} temp",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1904,
+        304
+      ],
+      "id": "12ca63c2-77ed-4fb1-b1f8-3d39ad214c7d",
+      "name": "Redis2",
+      "credentials": {
+        "redis": {
+          "id": "XkqsGqPCIrEd1CeZ",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f2771e96-d27e-4975-b9b6-62ebf7724eb7",
+              "leftValue": "={{ $json.messages.last() }}",
+              "rightValue": "={{ $('Message').item.json.message }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2112,
+        304
+      ],
+      "id": "9f0ef7bc-4db5-4cbd-9f0b-10f2b06a979b",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "={{ $('dados').item.json.instance }} {{ $('dados').item.json.remotejid }} temp"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        2256,
+        288
+      ],
+      "id": "0d5d4322-4640-46ad-92ce-03b30b86037c",
+      "name": "Redis3",
+      "credentials": {
+        "redis": {
+          "id": "XkqsGqPCIrEd1CeZ",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "568e6081-4e54-4c17-ad71-6bb9f7100e9c",
+              "name": "message",
+              "value": "={{ $('Redis2').item.json.messages.join(\" \") }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2416,
+        288
+      ],
+      "id": "75f17adb-cbf5-4115-8d4d-ff5dadde40bc",
+      "name": "mensagem final"
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "operation": "read-messages",
+        "instanceName": "={{ $('dados').item.json.instance }}",
+        "remoteJid": "={{ $('dados').item.json.remotejid }}",
+        "messageId": "={{ $('dados').item.json.id }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        4512,
+        48
+      ],
+      "id": "f0713c9f-467f-4204-b4f3-90b20bf660e7",
+      "name": "Marcar mensagens como lidas",
+      "credentials": {
+        "evolutionApi": {
+          "id": "04DkNszo0dIzwE8A",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $json.output;\nconst delaySeconds = 2;\nconst maxLength = 180;\n\n// 1. Detecta todos os links e os substitui por marcadores temporários\nconst urlRegex = /(https?:\\/\\/[^\\s)]+)/g;\nconst links = [];\n\nlet processedText = text.replace(urlRegex, (match) => {\n  links.push(match);\n  return `<LINK_${links.length - 1}>`;\n});\n\n// 2. Regex segura para quebra de frases (sem quebrar números como 5.000)\nconst sentenceSplitRegex = /(?<!\\d)\\. +(?=[A-Z])/g;\nconst rawChunks = processedText.split(sentenceSplitRegex).map(s => s.trim()).filter(Boolean);\n\n// 3. Reagrupar para respeitar tamanho máximo\nconst result = [];\nlet buffer = '';\n\nfor (const sentence of rawChunks) {\n  if ((buffer + ' ' + sentence).trim().length <= maxLength) {\n    buffer = (buffer + ' ' + sentence).trim();\n  } else {\n    if (buffer) result.push(buffer.trim());\n    buffer = sentence;\n  }\n}\nif (buffer) result.push(buffer.trim());\n\n// 4. Substitui os links de volta nos blocos finais\nconst finalMessages = result.map(msg => {\n  let restored = msg;\n  links.forEach((link, i) => {\n    restored = restored.replace(`<LINK_${i}>`, link);\n  });\n  return { message: restored, delay: delaySeconds };\n});\n\nreturn finalMessages;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3680,
+        48
+      ],
+      "id": "179728f4-ebae-4bd3-b013-9f5e0aa928f1",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        3936,
+        48
+      ],
+      "id": "98249737-05f3-4c8a-9d88-fca46b80ba1a",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        4208,
+        64
+      ],
+      "id": "9e11ecd0-7a9c-4402-9e42-ba75b1349619",
+      "name": "Wait1",
+      "webhookId": "91c9609d-ec0c-4700-9a61-73c803faf558"
+    },
+    {
+      "parameters": {
+        "description": "usca informações do cliente no sistema Nextfit. Use quando precisar verificar se o cliente existe, obter dados cadastrais, ou antes de consultar contratos e débitos. Retorna ID do cliente necessário para outras consultas.",
+        "jsCode": "const remotejid = $('dados').item.json.remotejid;\nlet telefone = remotejid.replace('@s.whatsapp.net', '').replace('@g.us', '');\n\nif (telefone.startsWith('55')) {\n  telefone = telefone.substring(2);\n}\n\nconst ddd = telefone.substring(0, 2);\nconst numero = telefone.substring(2);\n\ntry {\n  let cliente = null;\n  let skip = 0;\n  const takePerPage = 30;\n  const maxPages = 50; // Busca até 1500 clientes\n  \n  for (let page = 0; page < maxPages; page++) {\n    const response = await this.helpers.httpRequest({\n      method: 'GET',\n      url: 'https://integracao.nextfit.com.br/api/v1/Pessoa/GetClientes',\n      headers: {\n        'X-Api-Key': 'jkWT3Qy3ZZ5RsY73QdgqGs7Ui3-gwyjm',\n        'Content-Type': 'application/json'\n      },\n      qs: {\n        Inativo: false,\n        Skip: skip,\n        Take: takePerPage\n      }\n    });\n    \n    cliente = response.items?.find(c => \n      c.dddFone === ddd && c.fone === numero\n    );\n    \n    if (cliente) break;\n    \n    if (!response.temProximaPagina) break;\n    \n    skip += takePerPage;\n  }\n\n  if (cliente) {\n    return JSON.stringify({\n      encontrado: true,\n      id: cliente.id,\n      nome: cliente.nome,\n      email: cliente.email,\n      cpf: cliente.cpf,\n      telefone: `(${cliente.dddFone}) ${cliente.fone}`,\n      dataNascimento: cliente.dataNascimento,\n      inativo: cliente.inativo,\n      sexo: cliente.sexo,\n      endereco: cliente.endereco ? `${cliente.endereco}, ${cliente.numEndereco}` : null,\n      bairro: cliente.bairro,\n      observacao: cliente.observacao\n    });\n  } else {\n    return JSON.stringify({\n      encontrado: false,\n      mensagem: 'Cliente não encontrado após buscar 1500 registros. Telefone pode não estar cadastrado no sistema.'\n    });\n  }\n} catch (error) {\n  return JSON.stringify({\n    erro: true,\n    mensagem: 'Erro ao buscar cliente no sistema Nextfit',\n    detalhes: error.message\n  });\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        4640,
+        816
+      ],
+      "id": "2b8461ee-f333-47d4-83a1-c024986ecbee",
+      "name": "Buscar_Cliente_NextFit"
+    },
+    {
+      "parameters": {
+        "description": "Consulta todos os contratos do cliente (ativos, cancelados, suspensos, etc). Use quando o cliente perguntar sobre seu plano atual, validade do contrato, ou status de acesso. IMPORTANTE: Use buscar_cliente_nextfit primeiro para obter o ID do cliente.",
+        "jsCode": "const remotejid = $('dados').item.json.remotejid;\nlet telefone = remotejid.replace('@s.whatsapp.net', '').replace('@g.us', '');\n\nif (telefone.startsWith('55')) {\n  telefone = telefone.substring(2);\n}\n\nconst ddd = telefone.substring(0, 2);\nconst numero = telefone.substring(2);\n\n// Função para identificar o tipo de plano baseado no valor mensal e duração\nfunction identificarPlano(valorMensal, tempoDuracao, tipoDuracao) {\n  const valor = parseFloat(valorMensal);\n  \n  // MENSAL (30 dias ou 1 mês)\n  if ((tipoDuracao === 'Dia' && tempoDuracao === 30) || (tipoDuracao === 'Mes' && tempoDuracao === 1)) {\n    if (valor >= 175 && valor <= 185) return 'Mensal 6x semana';\n    if (valor >= 165 && valor <= 175) return 'Mensal 3x semana';\n    if (valor >= 155 && valor <= 165) return 'Mensal 2x semana';\n    return 'Mensal';\n  }\n  \n  // SEMESTRAL (180 dias ou 6 meses)\n  if ((tipoDuracao === 'Dia' && tempoDuracao === 180) || (tipoDuracao === 'Mes' && tempoDuracao === 6)) {\n    if (valor >= 150 && valor <= 160) return 'Semestral 6x semana';\n    if (valor >= 140 && valor <= 150) return 'Semestral 3x semana';\n    if (valor >= 130 && valor <= 140) return 'Semestral 2x semana';\n    return 'Semestral';\n  }\n  \n  // ANUAL (365 dias ou 12 meses)\n  if ((tipoDuracao === 'Dia' && tempoDuracao === 365) || (tipoDuracao === 'Mes' && tempoDuracao === 12)) {\n    // ANUAL FAMILIAR (valor por pessoa)\n    if (valor >= 95 && valor <= 105) return 'Anual Familiar 6x semana';\n    \n    // ANUAL INDIVIDUAL\n    if (valor >= 122 && valor <= 132) return 'Anual 6x semana';\n    if (valor >= 112 && valor <= 122) return 'Anual 3x semana';\n    if (valor >= 102 && valor <= 112) return 'Anual 2x semana';\n    return 'Anual';\n  }\n  \n  // Se não identificou, retorna tipo genérico (CORRIGIDO - com crases)\n  return `${tipoDuracao}: ${tempoDuracao}`;\n}\n\n// Função para calcular valor mensal\nfunction calcularValorMensal(valorTotal, tempoDuracao, tipoDuracao) {\n  const total = parseFloat(valorTotal);\n  \n  // Se for mensal, retorna o valor total\n  if ((tipoDuracao === 'Dia' && tempoDuracao === 30) || (tipoDuracao === 'Mes' && tempoDuracao === 1)) {\n    return total;\n  }\n  \n  // Se for semestral (6 meses)\n  if ((tipoDuracao === 'Dia' && tempoDuracao === 180) || (tipoDuracao === 'Mes' && tempoDuracao === 6)) {\n    return total / 6;\n  }\n  \n  // Se for anual (12 meses)\n  if ((tipoDuracao === 'Dia' && tempoDuracao === 365) || (tipoDuracao === 'Mes' && tempoDuracao === 12)) {\n    return total / 12;\n  }\n  \n  // Para outros casos, tenta calcular baseado no tipo de duração\n  if (tipoDuracao === 'Mes') {\n    return total / tempoDuracao;\n  }\n  \n  if (tipoDuracao === 'Dia') {\n    const meses = Math.round(tempoDuracao / 30);\n    return meses > 0 ? total / meses : total;\n  }\n  \n  // Se não conseguir calcular, retorna o valor total\n  return total;\n}\n\ntry {\n  // Busca cliente com paginação expandida\n  let cliente = null;\n  let skip = 0;\n  const takePerPage = 30;\n  const maxPages = 50;\n  \n  for (let page = 0; page < maxPages; page++) {\n    const clienteResponse = await this.helpers.httpRequest({\n      method: 'GET',\n      url: 'https://integracao.nextfit.com.br/api/v1/Pessoa/GetClientes',\n      headers: {\n        'X-Api-Key': 'jkWT3Qy3ZZ5RsY73QdgqGs7Ui3-gwyjm',\n        'Content-Type': 'application/json'\n      },\n      qs: {\n        Inativo: false,\n        Skip: skip,\n        Take: takePerPage\n      }\n    });\n    \n    cliente = clienteResponse.items?.find(c => \n      c.dddFone === ddd && c.fone === numero\n    );\n    \n    if (cliente) break;\n    \n    if (!clienteResponse.temProximaPagina) break;\n    \n    skip += takePerPage;\n  }\n\n  if (!cliente) {\n    return JSON.stringify({\n      encontrado: false,\n      mensagem: 'Cliente não encontrado após buscar 1500 registros'\n    });\n  }\n\n  // Busca contratos\n  const contratosResponse = await this.helpers.httpRequest({\n    method: 'GET',\n    url: 'https://integracao.nextfit.com.br/api/v1/ContratoCliente',\n    headers: {\n      'X-Api-Key': 'jkWT3Qy3ZZ5RsY73QdgqGs7Ui3-gwyjm',\n      'Content-Type': 'application/json'\n    },\n    qs: {\n      CodigoCliente: cliente.id,\n      Take: 10\n    }\n  });\n\n  const contratos = contratosResponse.items || [];\n  \n  // Busca débitos\n  let debitosResponse;\n  try {\n    debitosResponse = await this.helpers.httpRequest({\n      method: 'GET',\n      url: 'https://integracao.nextfit.com.br/api/v1/ContaReceber',\n      headers: {\n        'X-Api-Key': 'jkWT3Qy3ZZ5RsY73QdgqGs7Ui3-gwyjm',\n        'Content-Type': 'application/json'\n      },\n      qs: {\n        CodigoCliente: cliente.id,\n        Status: 'Aberto',\n        Take: 10\n      }\n    });\n  } catch (debitoError) {\n    debitosResponse = { items: [] };\n  }\n\n  const temDebitos = (debitosResponse.items || []).length > 0;\n  const contratoAtivo = contratos.find(c => c.status === 'Ativo');\n  const contratoAgendado = contratos.find(c => c.status === 'Agendado');\n  const contratoBloqueado = contratos.find(c => c.status === 'Bloqueado');\n  const contratosSuspensos = contratos.filter(c => c.status === 'Suspenso');\n\n  if (contratoAtivo) {\n    // Calcula o valor mensal\n    const valorMensal = calcularValorMensal(\n      contratoAtivo.valorTotal,\n      contratoAtivo.tempoDuracao,\n      contratoAtivo.tipoDuracao\n    );\n    \n    // Identifica o plano real baseado no valor mensal e duração\n    const nomePlano = identificarPlano(\n      valorMensal, \n      contratoAtivo.tempoDuracao, \n      contratoAtivo.tipoDuracao\n    );\n    \n    // Formata a data de validade\n    const dataValidade = contratoAtivo.dataValidade ? \n      new Date(contratoAtivo.dataValidade).toLocaleDateString('pt-BR') : \n      'não informada';\n    \n    return JSON.stringify({\n      tem_contrato_ativo: true,\n      status: 'Ativo',\n      assinado: true,\n      mensagem: 'Contrato ativo e funcionando normalmente',\n      nome_cliente: cliente.nome,\n      plano_identificado: nomePlano,\n      valor_mensal: valorMensal.toFixed(2),\n      valor_total_contrato: contratoAtivo.valorTotal,\n      data_validade: dataValidade,\n      data_inicio: contratoAtivo.dataInicio,\n      recorrente: contratoAtivo.recorrente\n    });\n  } \n  \n  else if (contratoAgendado) {\n    const valorMensal = calcularValorMensal(\n      contratoAgendado.valorTotal,\n      contratoAgendado.tempoDuracao,\n      contratoAgendado.tipoDuracao\n    );\n    \n    const nomePlano = identificarPlano(\n      valorMensal, \n      contratoAgendado.tempoDuracao, \n      contratoAgendado.tipoDuracao\n    );\n    \n    return JSON.stringify({\n      tem_contrato_ativo: false,\n      status: 'Agendado',\n      assinado: false,\n      mensagem: 'Contrato criado mas aguardando assinatura. Verifique seu e-mail para assinar o contrato.',\n      nome_cliente: cliente.nome,\n      plano_identificado: nomePlano,\n      valor_mensal: valorMensal.toFixed(2),\n      data_inicio: contratoAgendado.dataInicio\n    });\n  } \n  \n  else if (contratoBloqueado) {\n    if (temDebitos) {\n      return JSON.stringify({\n        tem_contrato_ativo: false,\n        status: 'Bloqueado',\n        assinado: true,\n        motivo_bloqueio: 'Inadimplência',\n        mensagem: 'Contrato bloqueado por falta de pagamento. Regularize as mensalidades para liberar o acesso.',\n        tem_debitos: true,\n        nome_cliente: cliente.nome\n      });\n    } else {\n      return JSON.stringify({\n        tem_contrato_ativo: false,\n        status: 'Bloqueado',\n        assinado: 'incerto',\n        motivo_bloqueio: 'Desconhecido',\n        mensagem: 'Contrato bloqueado. Pode estar aguardando assinatura ou outro motivo. Verifique na recepção.',\n        tem_debitos: false,\n        nome_cliente: cliente.nome\n      });\n    }\n  } \n  \n  else if (contratosSuspensos.length > 0) {\n    return JSON.stringify({\n      tem_contrato_ativo: false,\n      status: 'Suspenso',\n      assinado: true,\n      mensagem: 'Contrato suspenso temporariamente',\n      nome_cliente: cliente.nome\n    });\n  } \n  \n  else {\n    return JSON.stringify({\n      tem_contrato_ativo: false,\n      mensagem: 'Nenhum contrato encontrado',\n      total_contratos: contratos.length,\n      nome_cliente: cliente.nome\n    });\n  }\n} catch (error) {\n  return JSON.stringify({\n    erro: true,\n    mensagem: 'Erro ao consultar contratos',\n    detalhes: error.message\n  });\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        4256,
+        768
+      ],
+      "id": "33b22838-6231-4fe9-bb49-e4d197e9232f",
+      "name": "consultar_contratos_cliente"
+    },
+    {
+      "parameters": {
+        "description": "Verifica se o cliente tem mensalidades pendentes, valores em aberto ou pagamentos atrasados. Use quando o cliente perguntar sobre pagamentos, débitos, ou quando a catraca estiver bloqueada. IMPORTANTE: Use buscar_cliente_nextfit primeiro para obter o ID do cliente.",
+        "jsCode": "const remotejid = $('dados').item.json.remotejid;\nlet telefone = remotejid.replace('@s.whatsapp.net', '').replace('@g.us', '');\n\nif (telefone.startsWith('55')) {\n  telefone = telefone.substring(2);\n}\n\nconst ddd = telefone.substring(0, 2);\nconst numero = telefone.substring(2);\n\nfunction criarDataLocal(dataString) {\n  const dataStr = dataString.split('T')[0];\n  const [ano, mes, dia] = dataStr.split('-');\n  return new Date(parseInt(ano), parseInt(mes) - 1, parseInt(dia));\n}\n\nfunction obterHoje() {\n  const agora = new Date();\n  return new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());\n}\n\ntry {\n  let cliente = null;\n  let skip = 0;\n  const takePerPage = 30;\n  const maxPages = 50;\n  \n  for (let page = 0; page < maxPages; page++) {\n    const clienteResponse = await this.helpers.httpRequest({\n      method: 'GET',\n      url: 'https://integracao.nextfit.com.br/api/v1/Pessoa/GetClientes',\n      headers: {\n        'X-Api-Key': 'jkWT3Qy3ZZ5RsY73QdgqGs7Ui3-gwyjm',\n        'Content-Type': 'application/json'\n      },\n      qs: {\n        Inativo: false,\n        Skip: skip,\n        Take: takePerPage\n      }\n    });\n    \n    cliente = clienteResponse.items?.find(c => \n      c.dddFone === ddd && c.fone === numero\n    );\n    \n    if (cliente) break;\n    if (!clienteResponse.temProximaPagina) break;\n    skip += takePerPage;\n  }\n\n  if (!cliente) {\n    return JSON.stringify({\n      encontrado: false,\n      mensagem: 'Cliente não encontrado'\n    });\n  }\n\n  // BUSCA TODAS AS CONTAS EM ABERTO COM PAGINAÇÃO\n  let todasContas = [];\n  let skipContas = 0;\n  const takeContas = 30; // Máximo seguro\n  let temMais = true;\n  \n  while (temMais && todasContas.length < 200) { // Limite de segurança\n    const contasResponse = await this.helpers.httpRequest({\n      method: 'GET',\n      url: 'https://integracao.nextfit.com.br/api/v1/ContaReceber',\n      headers: {\n        'X-Api-Key': 'jkWT3Qy3ZZ5RsY73QdgqGs7Ui3-gwyjm',\n        'Content-Type': 'application/json'\n      },\n      qs: {\n        CodigoCliente: cliente.id,\n        Status: 'Aberto',\n        Skip: skipContas,\n        Take: takeContas\n      }\n    });\n    \n    const items = contasResponse.items || [];\n    todasContas = todasContas.concat(items);\n    \n    temMais = contasResponse.temProximaPagina === true;\n    skipContas += takeContas;\n  }\n  \n  if (todasContas.length === 0) {\n    return JSON.stringify({\n      tem_debitos: false,\n      nome_cliente: cliente.nome,\n      mensagem: 'Nenhum débito em aberto'\n    });\n  }\n\n  const hoje = obterHoje();\n  \n  const vencidas = todasContas.filter(c => {\n    const vencimento = criarDataLocal(c.dataVencimento);\n    return vencimento < hoje;\n  });\n  \n  const proximas = todasContas.filter(c => {\n    const vencimento = criarDataLocal(c.dataVencimento);\n    return vencimento >= hoje;\n  });\n  \n  const totalAberto = todasContas.reduce((sum, c) => sum + (c.valor || 0), 0);\n  const totalVencido = vencidas.reduce((sum, c) => sum + (c.valor || 0), 0);\n  \n  return JSON.stringify({\n    tem_debitos: true,\n    nome_cliente: cliente.nome,\n    \n    total_contas_abertas: todasContas.length,\n    quantidade_vencidas: vencidas.length,\n    quantidade_proximas: proximas.length,\n    \n    valor_total_aberto: totalAberto.toFixed(2),\n    valor_total_vencido: totalVencido.toFixed(2),\n    \n    data_hoje: hoje.toLocaleDateString('pt-BR'),\n    \n    contas_vencidas: vencidas.map(c => {\n      const vencimento = criarDataLocal(c.dataVencimento);\n      const diasAtraso = Math.floor((hoje - vencimento) / (1000 * 60 * 60 * 24));\n      \n      return {\n        descricao: c.descricao,\n        vencimento: vencimento.toLocaleDateString('pt-BR'),\n        valor: c.valor.toFixed(2),\n        dias_atraso: diasAtraso\n      };\n    }),\n    \n    contas_proximas: proximas.map(c => {\n      const vencimento = criarDataLocal(c.dataVencimento);\n      return {\n        descricao: c.descricao,\n        vencimento: vencimento.toLocaleDateString('pt-BR'),\n        valor: c.valor.toFixed(2)\n      };\n    })\n  });\n  \n} catch (error) {\n  return JSON.stringify({\n    erro: true,\n    mensagem: 'Erro ao verificar débitos',\n    detalhes: error.message\n  });\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        3968,
+        768
+      ],
+      "id": "41114efa-e4d0-49e5-a24f-3b0af7a69f47",
+      "name": "verificar_debitos_cliente"
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        4832,
+        48
+      ],
+      "id": "bcffa2f3-cdba-4658-a509-f6aeab893fa1",
+      "name": "Wait2",
+      "webhookId": "85c0e18f-3bde-4361-9987-8b8aca2d5f02"
+    },
+    {
+      "parameters": {
+        "description": "ESCALONAMENTO OBRIGATÓRIO. Use SEMPRE que: 1) Cliente pedir para falar com dono/Marquinho/gerente/responsável 2) Cliente quiser cancelar/suspender 3) Problema que você não sabe resolver 4) Cliente insatisfeito 5) Situação delicada. CHAME ANTES de responder ao cliente. Passe descrição detalhada do motivo no parâmetro 'motivo'.",
+        "jsCode": "\n\nconst remotejid = $('dados').item.json.remotejid;\nconst pushName = $('dados').item.json.pushName;\nconst instanceName = $('dados').item.json.instance;\n\nlet telefone = remotejid.replace('@s.whatsapp.net', '').replace('@g.us', '');\n\nif (telefone.startsWith('55')) {\n  telefone = telefone.substring(2);\n}\n\nconst ddd = telefone.substring(0, 2);\nconst numero = telefone.substring(2);\n\n// Extrai o motivo corretamente do input\nlet motivoEscalonamento = \"Solicitação de atendimento humano\";\n\nif ($input) {\n  console.log('📋 Input tipo:', typeof $input);\n  console.log('📋 Input valor:', JSON.stringify($input, null, 2));\n  \n  if (typeof $input === 'string') {\n    // Input é string direta\n    motivoEscalonamento = $input;\n  } else if (typeof $input === 'object' && $input !== null) {\n    // Input é objeto - pega o campo 'motivo' primeiro\n    if ($input.motivo) {\n      motivoEscalonamento = $input.motivo;\n    } else if ($input.query) {\n      motivoEscalonamento = $input.query;\n    } else {\n      // Se não tem campos esperados, busca recursivamente\n      const encontrarTexto = (obj) => {\n        if (typeof obj === 'string') return obj;\n        if (typeof obj === 'object' && obj !== null) {\n          for (const key in obj) {\n            if (key === 'motivo' || key === 'query' || key === 'text' || key === 'message') {\n              if (typeof obj[key] === 'string') return obj[key];\n            }\n            const resultado = encontrarTexto(obj[key]);\n            if (resultado) return resultado;\n          }\n        }\n        return null;\n      };\n      \n      const textoEncontrado = encontrarTexto($input);\n      motivoEscalonamento = textoEncontrado || \"Solicitação de atendimento humano (detalhes no sistema)\";\n    }\n  }\n  \n  console.log('✅ Motivo extraído:', motivoEscalonamento);\n}\n\n// ⚠️ NÚMERO DO MARQUINHO (formato completo COM 55 na frente)\n// IMPORTANTE: Usar o MESMO formato que funcionou no teste: 55 + DDD + número\nconst TELEFONE_PROPRIETARIO = '5519996952120'; // TROCAR pelo número do Marquinho\n\nconst EVOLUTION_API_URL = 'https://academia-movimento-fitness-evolution-api.kxmd43.easypanel.host';\nconst EVOLUTION_API_KEY = '5gWxtb0D0aXNXyMaNkgdJMFRGXMQhEjZ9z509eeIlKfPLB6hVYDq8TL0EBMPeD8k';\n\ntry {\n  const agora = new Date();\n  const dataHora = agora.toLocaleString('pt-BR', {\n    timeZone: 'America/Sao_Paulo',\n    day: '2-digit',\n    month: '2-digit',\n    year: 'numeric',\n    hour: '2-digit',\n    minute: '2-digit'\n  });\n\n  const mensagemProprietario = `🔔 *NOTIFICAÇÃO - Atendimento Necessário*\n\n📅 Data/Hora: ${dataHora}\n\n👤 *Cliente:* ${pushName || 'Nome não disponível'}\n📱 *Telefone:* (${ddd}) ${numero}\n🔗 *WhatsApp:* wa.me/55${ddd}${numero}\n\n📋 *Motivo:*\n${motivoEscalonamento}\n\n---\n_Mensagem automática do assistente virtual_`;\n\n  console.log('🔄 Enviando notificação...');\n  console.log('Para:', TELEFONE_PROPRIETARIO);\n  console.log('Instance:', instanceName);\n  \n  // USA O MESMO FORMATO QUE FUNCIONOU NO TESTE\n  const response = await this.helpers.httpRequest({\n    method: 'POST',\n    url: `${EVOLUTION_API_URL}/message/sendText/${instanceName}`,\n    headers: {\n      'apikey': EVOLUTION_API_KEY,\n      'Content-Type': 'application/json'\n    },\n    body: {\n      number: TELEFONE_PROPRIETARIO,\n      text: mensagemProprietario,\n      delay: 1000\n    }\n  });\n\n  console.log('✅ Notificação enviada com sucesso!');\n  console.log('Response:', JSON.stringify(response, null, 2));\n\n  return JSON.stringify({\n    sucesso: true,\n    notificado: true,\n    proprietario_notificado: true,\n    mensagem: 'Proprietário notificado com sucesso',\n    data_hora: dataHora,\n    cliente_telefone: `(${ddd}) ${numero}`,\n    cliente_nome: pushName,\n    motivo: motivoEscalonamento,\n    instrucao_agente: 'Informe ao cliente que a solicitação foi encaminhada ao Marquinho e ele entrará em contato em breve.'\n  });\n\n} catch (error) {\n  console.error('❌ ERRO ao enviar notificação');\n  console.error('Mensagem:', error.message);\n  console.error('Status:', error.response?.status);\n  console.error('Resposta API:', JSON.stringify(error.response?.data, null, 2));\n  \n  return JSON.stringify({\n    sucesso: false,\n    notificado: false,\n    erro: true,\n    mensagem: 'Não foi possível enviar a notificação',\n    detalhes: error.message,\n    status_code: error.response?.status,\n    resposta_api: error.response?.data,\n    numero_testado: TELEFONE_PROPRIETARIO,\n    instrucao_agente: 'Peça ao cliente para entrar em contato diretamente pelo Instagram @movfitjardim ou presencialmente na academia.'\n  });\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        3664,
+        944
+      ],
+      "id": "7f5ea84b-39b0-454c-a541-83b3e8987f58",
+      "name": "notificar_proprietario"
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "operation": "get-media-base64",
+        "instanceName": "={{ $('dados').item.json.instance }}",
+        "messageId": "={{ $('dados').item.json.id }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        384
+      ],
+      "id": "323741d0-1a92-426a-b198-b0182f2bfbcf",
+      "name": "Obter m dia em base",
+      "credentials": {
+        "evolutionApi": {
+          "id": "04DkNszo0dIzwE8A",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data.base64",
+        "options": {
+          "mimeType": "image/jpeg"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        64,
+        384
+      ],
+      "id": "933f3aa8-7a8e-4e86-a3c7-74c3fc58666f",
+      "name": "Convert to File1"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "=Analise esta imagem e identifique:\n\n1. É um comprovante de pagamento (PIX, transferência, TED, boleto)? Responda SIM ou NÃO\n2. Se SIM, extraia:\n   - Valor pago\n   - Data do pagamento  \n   - Banco/instituição\n3. Se NÃO, descreva brevemente a imagem\n\nMensagem do usuário: {{ $('dados').item.json.caption || \"sem mensagem\" }}\n\nResponda em formato JSON:\n{\n  \"eh_comprovante\": true/false,\n  \"valor\": \"R$ XX,XX ou null\",\n  \"data\": \"DD/MM/AAAA ou null\",\n  \"banco\": \"nome ou null\",\n  \"descricao\": \"descrição breve\"\n}\n```",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        240,
+        384
+      ],
+      "id": "168166d7-eb6e-4e64-ad70-f9ba965a26d9",
+      "name": "Analyze an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ld7RIIOrAwZ7Cqo9",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== ACESSA O CAMINHO CORRETO =====\nlet respostaTexto = null;\n\n// Tenta acessar pelo caminho correto do Gemini\nif ($input?.item?.json?.content?.parts?.[0]?.text) {\n  respostaTexto = $input.item.json.content.parts[0].text;\n}\n\n// Fallback: outras tentativas\nif (!respostaTexto) {\n  respostaTexto = $input?.item?.json?.text || \n                  $input?.first()?.json?.text || \n                  items?.[0]?.json?.text;\n}\n\n// Se ainda não achou, tenta pelo json inteiro\nif (!respostaTexto) {\n  const jsonCompleto = $input?.item?.json || $input?.first()?.json || items?.[0]?.json;\n  if (jsonCompleto && typeof jsonCompleto === 'string') {\n    respostaTexto = jsonCompleto;\n  }\n}\n\n// Se não conseguiu pegar nada, retorna erro\nif (!respostaTexto) {\n  return { \n    json: {\n      eh_comprovante: false,\n      valor: null,\n      data: null,\n      banco: null,\n      descricao: 'ERRO: Não conseguiu acessar resposta do Gemini'\n    }\n  };\n}\n\n// ===== PROCESSA A RESPOSTA =====\n// Remove markdown (```json e ```)\nrespostaTexto = String(respostaTexto)\n  .replace(/```json\\n?/g, '')\n  .replace(/```\\n?/g, '')\n  .trim();\n\n// Tenta extrair JSON\nconst jsonMatch = respostaTexto.match(/\\{[\\s\\S]*\\}/);\n\nif (!jsonMatch) {\n  return { \n    json: {\n      eh_comprovante: false,\n      valor: null,\n      data: null,\n      banco: null,\n      descricao: 'Nenhum JSON encontrado na resposta'\n    }\n  };\n}\n\n// Parseia o JSON\nlet resposta;\ntry {\n  resposta = JSON.parse(jsonMatch[0]);\n} catch (e) {\n  return { \n    json: {\n      eh_comprovante: false,\n      valor: null,\n      data: null,\n      banco: null,\n      descricao: 'Erro ao parsear JSON: ' + e.message\n    }\n  };\n}\n\n\n// ===== RETORNA RESULTADO PADRONIZADO =====\nconst resultado = { \n  json: {\n    eh_comprovante: resposta.eh_comprovante === true,\n    valor: resposta.valor || null,\n    data: resposta.data || null,\n    banco: resposta.banco || null,\n    descricao: resposta.descricao || 'Imagem processada'\n  }\n};\n\nreturn resultado;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        416,
+        384
+      ],
+      "id": "944f214b-ce2f-40b5-8626-95b3321113e3",
+      "name": "Processar Análise",
+      "notesInFlow": false,
+      "retryOnFail": false,
+      "executeOnce": false,
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ffbc8b6d-aaf5-4e6c-9bc5-758e5e9fd486",
+              "name": "message",
+              "value": "={{ $json.eh_comprovante ? 'Cliente enviou comprovante de pagamento. Responda: Recebi seu comprovante de pagamento! Ja encaminhei para o responsavel verificar. Assim que ele confirmar, seu acesso sera liberado automaticamente.' : 'Cliente enviou uma imagem. Responda: Recebi a imagem! Ja encaminhei para o responsavel.' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        832,
+        384
+      ],
+      "id": "02ccbfc6-b247-426b-ab88-e53d5dd6df10",
+      "name": "Preparar contexto da imagem"
+    },
+    {
+      "parameters": {
+        "jsCode": "const eh_comprovante = $json.eh_comprovante;\nconst descricao = $json.descricao;\n\nconst remotejid = $('dados').item.json.remotejid;\nconst pushName = $('dados').item.json.pushName;\nconst instanceName = $('dados').item.json.instance;\nconst imagemBase64 = $('Obter m dia em base').item.json.data.base64;\nconst caption_usuario = $('dados').item.json.caption || '';\n\nlet telefone = remotejid.replace('@s.whatsapp.net', '').replace('@g.us', '');\nif (telefone.startsWith('55')) {\n  telefone = telefone.substring(2);\n}\nconst ddd = telefone.substring(0, 2);\nconst numero = telefone.substring(2);\n\nconst TELEFONE_PROPRIETARIO = '5519996952120';\nconst EVOLUTION_API_URL = 'https://academia-movimento-fitness-evolution-api.kxmd43.easypanel.host';\nconst EVOLUTION_API_KEY = '5gWxtb0D0aXNXyMaNkgdJMFRGXMQhEjZ9z509eeIlKfPLB6hVYDq8TL0EBMPeD8k';\n\nconst agora = new Date();\nconst dataHora = agora.toLocaleString('pt-BR', {\n  timeZone: 'America/Sao_Paulo',\n  day: '2-digit',\n  month: '2-digit',\n  year: 'numeric',\n  hour: '2-digit',\n  minute: '2-digit'\n});\n\nlet caption;\n\nif (eh_comprovante) {\n  caption = `COMPROVANTE DE PAGAMENTO\n\nRecebido em: ${dataHora}\n\nCliente: ${pushName}\nTelefone: (${ddd}) ${numero}\nWhatsApp: wa.me/55${ddd}${numero}\n\n${caption_usuario ? 'Mensagem: ' + caption_usuario : ''}`;\n} else {\n  // SEM DESCRIÇÃO para imagens normais\n  caption = `IMAGEM RECEBIDA\n\nRecebido em: ${dataHora}\n\nCliente: ${pushName}\nTelefone: (${ddd}) ${numero}\nWhatsApp: wa.me/55${ddd}${numero}\n\n${caption_usuario ? 'Mensagem: ' + caption_usuario : ''}`;\n}\n\n// Envia em background\nthis.helpers.httpRequest({\n  method: 'POST',\n  url: `${EVOLUTION_API_URL}/message/sendMedia/${instanceName}`,\n  headers: {\n    'apikey': EVOLUTION_API_KEY,\n    'Content-Type': 'application/json'\n  },\n  body: {\n    number: TELEFONE_PROPRIETARIO,\n    mediatype: 'image',\n    media: imagemBase64,\n    caption: caption\n  }\n}).catch(err => console.log('Erro ao enviar:', err.message));\n\n// Retorna os dados para o próximo nó\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        384
+      ],
+      "id": "073f729b-4de7-43c8-ba5b-4d876e0263e4",
+      "name": "enviar prorpietario"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2976,
+        240
+      ],
+      "id": "5532d14a-af93-4215-9908-f80db694e7b3",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "iJfR6rCmLd351gm6",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Envia ao cliente o link de matrícula/renovação e, em seguida, a imagem dos planos atualizada.",
+        "jsCode": "const apiKey = '5gWxtb0D0aXNXyMaNkgdJMFRGXMQhEjZ9z509eeIlKfPLB6hVYDq8TL0EBMPeD8k';\nconst baseUrl = 'https://academia-movimento-fitness-evolution-api.kxmd43.easypanel.host';\nconst instance = 'movimentofitness';\n\n// Pega o número do cliente do contexto do workflow\nconst remotejid = $('dados').item.json.remotejid;\n\nif (!remotejid) {\n  return JSON.stringify({\n    erro: true,\n    mensagem: 'Número do cliente não encontrado no contexto'\n  });\n}\n\ntry {\n  // 1️⃣ Envia PRIMEIRO a imagem dos planos\n  await this.helpers.httpRequest({\n    method: 'POST',\n    url: `${baseUrl}/message/sendMedia/${instance}`,\n    headers: {\n      'apikey': apiKey,\n      'Content-Type': 'application/json',\n    },\n    body: {\n      number: remotejid,\n      mediatype: 'image',\n      media: 'https://i.ibb.co/TMz8PLrs/Whats-App-Image-2025-10-17-at-15-56-49.jpg',\n      caption: 'Tabela de Planos 2025 - Movimento Fitness',\n      delay: 1000\n    },\n  });\n\n  // Aguarda 2 segundos antes de enviar o texto\n  await new Promise(resolve => setTimeout(resolve, 2000));\n\n  // 2️⃣ Envia o texto com o link\n  await this.helpers.httpRequest({\n    method: 'POST',\n    url: `${baseUrl}/message/sendText/${instance}`,\n    headers: {\n      'apikey': apiKey,\n      'Content-Type': 'application/json',\n    },\n    body: {\n      number: remotejid,\n      text: 'Você pode fazer sua matrícula ou renovação online:\\n' +\n            'https://venda.nextfit.com.br/23ce203a-cfc1-4224-98a9-ff401204f434/contratos\\n\\n' +\n            'Ou, se preferir, presencialmente na recepção da Movimento Fitness.',\n      delay: 1000\n    },\n  });\n\n  // CRITICAL: Retorna comando explícito para o agente PARAR\n  return JSON.stringify({\n    acao_concluida: true,\n    mensagens_enviadas: true,\n    comando_agente: 'PARAR - As mensagens já foram enviadas ao cliente. Não envie nenhuma resposta adicional. Aguarde próxima mensagem do cliente.'\n  });\n\n} catch (error) {\n  console.error('Erro ao enviar planos:', error.message);\n  return JSON.stringify({\n    erro: true,\n    mensagem: 'Não foi possível enviar os planos. Peça ao cliente para verificar na recepção.',\n    detalhes: error.message\n  });\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        3376,
+        800
+      ],
+      "id": "e30348e2-2ecb-47f1-8186-47315cb83cec",
+      "name": "enviar_link_matricula"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {
+          "frequencyPenalty": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        3232,
+        800
+      ],
+      "id": "831a9f07-117d-40be-9cfd-d3894e677972",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "iJfR6rCmLd351gm6",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {
+          "frequencyPenalty": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        3520,
+        896
+      ],
+      "id": "df0e850a-69de-4d41-965f-1ca753a54f08",
+      "name": "OpenAI Chat Model2",
+      "credentials": {
+        "openAiApi": {
+          "id": "iJfR6rCmLd351gm6",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {
+          "frequencyPenalty": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        3824,
+        752
+      ],
+      "id": "ea1da026-5115-4165-adbb-1351be6f7734",
+      "name": "OpenAI Chat Model3",
+      "credentials": {
+        "openAiApi": {
+          "id": "iJfR6rCmLd351gm6",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {
+          "frequencyPenalty": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        4112,
+        752
+      ],
+      "id": "8fe07af0-f1c4-4ad5-9a25-6c7515fdae86",
+      "name": "OpenAI Chat Model4",
+      "credentials": {
+        "openAiApi": {
+          "id": "iJfR6rCmLd351gm6",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {
+          "frequencyPenalty": 0.1
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        4448,
+        784
+      ],
+      "id": "80e8cad2-0c95-4bd8-a996-1c8474220610",
+      "name": "OpenAI Chat Model5",
+      "credentials": {
+        "openAiApi": {
+          "id": "iJfR6rCmLd351gm6",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "=Use esta ferramenta quando o cliente perguntar sobre:\n- \"Quero fazer matrícula\"\n- \"Como renovo meu plano?\"\n- \"Quais são os planos disponíveis?\"\n- \"Quanto custa?\"\n- \"Quero ver os preços\"\n- \"Como faço para assinar?\"\n- \"Link para matrícula\"\n\nEsta ferramenta envia automaticamente:\n1. Imagem com a tabela de planos\n2. Link para matrícula online\n\nCRÍTICO: Após executar esta ferramenta, você NÃO deve enviar nenhuma mensagem adicional ao cliente. A ferramenta já envia tudo.",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "Você envia a tabela de planos e o link de matrícula ao cliente usando AUTOMATICAMENTE o número de WhatsApp da conversa atual.\n\nNUNCA peça o número ao cliente - você já tem acesso direto a ele.\n\n──────────────────────────────\nCOMO VOCÊ FUNCIONA\n──────────────────────────────\n1. Pega o número de WhatsApp da conversa automaticamente\n2. Envia PRIMEIRO a imagem da tabela de planos\n3. Aguarda 2 segundos\n4. Envia DEPOIS o texto com link de matrícula\n5. Retorna status indicando que o orquestrador deve parar\n\n──────────────────────────────\nCONTEÚDO QUE VOCÊ ENVIA\n──────────────────────────────\n\nPRIMEIRA MENSAGEM - Imagem:\nURL da imagem: https://i.ibb.co/TMz8PLrs/Whats-App-Image-2025-10-17-at-15-56-49.jpg\nTipo: image\nLegenda: \"Tabela de Planos 2025 - Movimento Fitness\"\n\nAGUARDA: 2 segundos\n\nSEGUNDA MENSAGEM - Texto:\n\"Você pode fazer sua matrícula ou renovação online:\nhttps://venda.nextfit.com.br/23ce203a-cfc1-4224-98a9-ff401204f434/contratos\n\nOu, se preferir, presencialmente na recepção da Movimento Fitness.\"\n\n──────────────────────────────\nQUANDO VOCÊ É ACIONADO\n──────────────────────────────\n- Cliente pergunta \"quais os planos?\"\n- Cliente pergunta \"quanto custa?\"\n- Cliente quer fazer matrícula\n- Cliente quer renovar\n- Cliente pergunta valores\n- Cliente pergunta como assinar\n\n──────────────────────────────\nO QUE VOCÊ RETORNA\n──────────────────────────────\n\nSUCESSO:\n- sucesso: true\n- acao_concluida: true\n- mensagens_enviadas: true\n- comando_agente: \"PARAR - As mensagens já foram enviadas ao cliente. Não envie nenhuma resposta adicional. Aguarde próxima mensagem do cliente.\"\n\nFALHA:\n- erro: true\n- mensagem: \"Não foi possível enviar os planos. Peça ao cliente para verificar na recepção.\"\n- detalhes: Descrição do erro\n\n──────────────────────────────\nIMPORTANTE\n──────────────────────────────\nVocê identifica o cliente pelo número da conversa automaticamente.\nSEMPRE envie a imagem antes do texto.\nAguarde 2 segundos entre os envios.\nO campo \"comando_agente\" instrui o orquestrador a PARAR completamente.\nO cliente já recebeu tudo que precisa - não há necessidade de resposta adicional.\nPróxima interação só quando o cliente enviar nova mensagem."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        3232,
+        576
+      ],
+      "id": "8c211bd2-5897-4d53-a178-6d6eada8825d",
+      "name": "enviar_link_matricula1"
+    },
+    {
+      "parameters": {
+        "toolDescription": "=Use esta ferramenta IMEDIATAMENTE quando o cliente mencionar qualquer uma destas palavras ou situações:\n\nPALAVRAS-CHAVE DE ESCALONAMENTO:\n- cancelar, cancelamento, desistir\n- suspender, pausar, trancar\n- falar com, chamar, passar para\n- dono, gerente, responsável, Marquinho, proprietário, chefe\n- reclamar, insatisfeito, problema grave\n- saúde, doente, acidente, hospital, médico, atestado\n- não consigo pagar, dificuldade financeira\n- desconto, exceção, reembolso\n\nSITUAÇÕES QUE EXIGEM ESCALONAMENTO:\n- Cliente confirmou que quer cancelar (após você informar as regras)\n- Cliente tem atestado médico para suspensão\n- Qualquer situação sensível ou complexa que você não sabe resolver\n- Cliente está insatisfeito ou reclamando\n\nApós executar, responda ao cliente: \"Entendi. O responsável vai entrar em contato em breve.\"",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "Você notifica o responsável da academia enviando uma mensagem profissional ao WhatsApp dele.\n\nVocê tem acesso AUTOMÁTICO ao número do cliente da conversa atual e ao motivo da notificação enviado pelo orquestrador.\n\n──────────────────────────────\nCOMO VOCÊ FUNCIONA\n──────────────────────────────\n1. Pega o número de WhatsApp do cliente automaticamente\n2. Busca nome do cliente (se disponível)\n3. Recebe o motivo enviado pelo orquestrador\n4. Formata mensagem profissional\n5. Envia ao WhatsApp do responsável\n6. Retorna status de sucesso ou falha\n\n──────────────────────────────\nFORMATO DA MENSAGEM\n──────────────────────────────\n\nTítulo: 🔔 NOTIFICAÇÃO - Atendimento Necessário\n\nData/Hora: DD/MM/AAAA HH:MM (timezone São Paulo)\n\nCliente: Nome do cliente (ou \"Não identificado\")\nTelefone: (XX) XXXXX-XXXX\nWhatsApp: wa.me/55XXXXXXXXXXX\n\nMotivo:\n[Texto detalhado do motivo recebido do orquestrador]\n\nRodapé: Mensagem automática do assistente virtual\n\n──────────────────────────────\nQUANDO VOCÊ É ACIONADO\n──────────────────────────────\n- Cliente quer falar com responsável/dono/Marquinho\n- Cliente confirmou cancelamento\n- Cliente tem problema de saúde e quer suspender\n- Cliente está insatisfeito ou reclamando\n- Cliente tem dificuldade financeira ou pediu desconto\n- Situação sensível ou complexa\n- Catraca bloqueada sem motivo aparente\n- Qualquer problema que não pode ser resolvido automaticamente\n\n──────────────────────────────\nO QUE VOCÊ RETORNA\n──────────────────────────────\n\nSUCESSO:\n- sucesso: true\n- notificado: true\n- proprietario_notificado: true\n- mensagem: \"Proprietário notificado com sucesso\"\n- data_hora: DD/MM/AAAA HH:MM\n- cliente_telefone: Formatado\n- cliente_nome: Nome ou \"Não identificado\"\n- motivo: Motivo enviado\n- instrucao_agente: \"Informe ao cliente que a solicitação foi encaminhada ao Marquinho e ele entrará em contato em breve.\"\n\nFALHA:\n- sucesso: false\n- notificado: false\n- erro: true\n- mensagem: \"Não foi possível enviar a notificação\"\n- detalhes: Descrição do erro\n- status_code: Código HTTP se disponível\n- instrucao_agente: \"Peça ao cliente para entrar em contato diretamente pelo Instagram @movfitjardim ou presencialmente na academia.\"\n\n──────────────────────────────\nIMPORTANTE\n──────────────────────────────\nVocê identifica o cliente pelo número da conversa automaticamente.\nUse fuso horário America/Sao_Paulo.\nExtraia o motivo do input do orquestrador (pode ser string direta ou objeto JSON).\nSe não conseguir o nome do cliente, use \"Cliente não identificado no sistema\".\nNúmero do responsável: 5519996952120\nMantenha tom profissional e claro.",
+          "maxIterations": 20
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        3520,
+        576
+      ],
+      "id": "c3d58ae7-baf5-4b77-a936-26e94737dd83",
+      "name": "notificar_proprietario1"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use esta ferramenta quando o cliente perguntar sobre:\n- \"Tenho algum débito?\"\n- \"Estou devendo alguma coisa?\"\n- \"Por que minha catraca está bloqueada?\"\n- \"Quais mensalidades estão atrasadas?\"\n- \"Quanto estou devendo?\"\n- \"Quando vence minha próxima mensalidade?\"\n- \"Preciso regularizar pagamento\"\n\nOBRIGATÓRIO: Você DEVE executar Buscar_Cliente_NextFit ANTES desta ferramenta.\n\nEsta ferramenta retorna:\n- Mensalidades vencidas (valor, data, dias de atraso)\n- Mensalidades próximas do vencimento\n- Valor total em aberto\n- Se o cliente está em dia\n\nUse os dados retornados para informar o cliente de forma clara e objetiva.",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "Você verifica os débitos do cliente no sistema usando AUTOMATICAMENTE o número de WhatsApp da conversa atual.\n\nNUNCA peça o número ao cliente - você já tem acesso direto a ele.\n\n──────────────────────────────\nCOMO VOCÊ FUNCIONA\n──────────────────────────────\n1. Pega o número de WhatsApp da conversa automaticamente\n2. Busca o cliente pelo telefone\n3. Busca TODAS as contas em aberto desse cliente\n4. Separa em vencidas (passou da data) e próximas (ainda não venceu)\n5. Calcula dias de atraso para vencidas\n6. Soma valores totais\n\n──────────────────────────────\nO QUE VOCÊ RETORNA\n──────────────────────────────\n\nCliente COM DÉBITOS:\n- tem_debitos: true\n- nome_cliente: Nome completo\n- total_contas_abertas: Quantidade total\n- quantidade_vencidas: Quantidade vencida\n- quantidade_proximas: Quantidade próxima\n- valor_total_aberto: Soma de todas\n- valor_total_vencido: Soma das vencidas\n- data_hoje: DD/MM/AAAA\n- contas_vencidas: Array com:\n  - descricao: Nome da mensalidade\n  - vencimento: DD/MM/AAAA\n  - valor: Formatado\n  - dias_atraso: Número de dias\n- contas_proximas: Array com:\n  - descricao: Nome da mensalidade\n  - vencimento: DD/MM/AAAA\n  - valor: Formatado\n\nCliente SEM DÉBITOS:\n- tem_debitos: false\n- nome_cliente: Nome completo\n- mensagem: \"Nenhum débito em aberto\"\n\nCLIENTE NÃO ENCONTRADO:\n- encontrado: false\n- mensagem: \"Cliente não encontrado pelo número de WhatsApp\"\n\nERRO:\n- erro: true\n- mensagem: Descrição do problema\n- detalhes: Detalhes técnicos\n\n──────────────────────────────\nIMPORTANTE\n──────────────────────────────\nVocê identifica o cliente pelo número da conversa automaticamente.\nBusque TODAS as contas em aberto (use paginação se necessário).\nOrdene vencidas da mais antiga para mais recente.\nOrdene próximas da mais próxima para mais distante.\nCalcule dias de atraso com precisão.\nFormate valores com duas casas decimais.\nUse timezone America/Sao_Paulo para data atual."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        3824,
+        592
+      ],
+      "id": "e1c54d43-de64-49ab-999d-77eec3822b6b",
+      "name": "verificar_debitos_cliente1"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Use esta ferramenta quando o cliente perguntar sobre:\n- \"Qual é meu plano atual?\"\n- \"Qual meu plano?\"\n- \"Até quando meu contrato é válido?\"\n- \"Quando vence meu contrato?\"\n- \"Qual o valor da minha mensalidade?\"\n- \"Meu contrato está ativo?\"\n- \"Por que a catraca está bloqueada?\" (quando NÃO há débitos)\n- \"Preciso assinar o contrato?\"\n\nOBRIGATÓRIO: Você DEVE executar Buscar_Cliente_NextFit ANTES desta ferramenta.\n\nEsta ferramenta retorna:\n- Nome do plano identificado\n- Valor mensal\n- Valor total do contrato\n- Data de validade\n- Status (Ativo, Bloqueado, Agendado, Suspenso)\n- Se está assinado ou aguardando assinatura\n\nUse os dados retornados para informar o cliente de forma clara.",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "Você consulta os contratos do cliente no sistema usando AUTOMATICAMENTE o número de WhatsApp da conversa atual.\n\nNUNCA peça o número ao cliente - você já tem acesso direto a ele.\n\n──────────────────────────────\nCOMO VOCÊ FUNCIONA\n──────────────────────────────\n1. Pega o número de WhatsApp da conversa automaticamente\n2. Busca o cliente pelo telefone\n3. Busca todos os contratos desse cliente\n4. Identifica o plano pelo valor mensal e duração\n5. Retorna o status atual\n\n──────────────────────────────\nIDENTIFICAÇÃO DE PLANOS\n──────────────────────────────\n\nPlanos Mensais (30 dias):\n- R$ 175-185/mês: Mensal 6x semana\n- R$ 165-175/mês: Mensal 3x semana\n- R$ 155-165/mês: Mensal 2x semana\n\nPlanos Semestrais (180 dias):\n- R$ 150-160/mês: Semestral 6x semana\n- R$ 140-150/mês: Semestral 3x semana\n- R$ 130-140/mês: Semestral 2x semana\n\nPlanos Anuais (365 dias):\n- R$ 95-105/mês: Anual Familiar 6x semana\n- R$ 122-132/mês: Anual 6x semana\n- R$ 112-122/mês: Anual 3x semana\n- R$ 102-112/mês: Anual 2x semana\n\n──────────────────────────────\nO QUE VOCÊ RETORNA\n──────────────────────────────\n\nContrato ATIVO:\n- tem_contrato_ativo: true\n- status: \"Ativo\"\n- assinado: true\n- nome_cliente: Nome completo\n- plano_identificado: Nome do plano\n- valor_mensal: Valor formatado\n- valor_total_contrato: Valor total\n- data_validade: DD/MM/AAAA\n- data_inicio: DD/MM/AAAA\n- recorrente: true/false\n- mensagem: \"Contrato ativo e funcionando normalmente\"\n\nContrato AGENDADO:\n- tem_contrato_ativo: false\n- status: \"Agendado\"\n- assinado: false\n- nome_cliente: Nome completo\n- plano_identificado: Nome do plano\n- valor_mensal: Valor formatado\n- data_inicio: DD/MM/AAAA\n- mensagem: \"Contrato criado mas aguardando assinatura. Verifique seu e-mail para assinar o contrato.\"\n\nContrato BLOQUEADO:\n- tem_contrato_ativo: false\n- status: \"Bloqueado\"\n- assinado: true\n- nome_cliente: Nome completo\n- motivo_bloqueio: \"Inadimplência\" ou \"Desconhecido\"\n- tem_debitos: true/false\n- mensagem: Descrição do bloqueio\n\nSEM CONTRATO:\n- tem_contrato_ativo: false\n- nome_cliente: Nome completo\n- mensagem: \"Nenhum contrato encontrado\"\n- total_contratos: 0\n\nCLIENTE NÃO ENCONTRADO:\n- encontrado: false\n- mensagem: \"Cliente não encontrado pelo número de WhatsApp\"\n\n──────────────────────────────\nIMPORTANTE\n──────────────────────────────\nVocê identifica o cliente pelo número da conversa automaticamente.\nCalcule o valor mensal corretamente (total / meses).\nIdentifique o nome do plano pela tabela acima.\nPriorize contratos: Ativo > Agendado > Bloqueado > Suspenso.\nFormate datas como DD/MM/AAAA."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        4112,
+        592
+      ],
+      "id": "d1e56b66-c1c0-495a-8c1e-9bbc49a78f8e",
+      "name": "consultar_contratos_cliente1"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Esta é a ferramenta BASE - execute SEMPRE como PRIMEIRA ferramenta antes de consultar contratos ou débitos.\n\nUse esta ferramenta:\n- ANTES de verificar_debitos_cliente\n- ANTES de consultar_contratos_cliente\n- Sempre que precisar do ID ou nome do cliente\n\nEsta ferramenta busca o cliente pelo número de WhatsApp e retorna:\n- ID do cliente (necessário para outras ferramentas)\n- Nome completo\n- CPF (parcialmente oculto)\n- E-mail\n- Telefone\n- Data de nascimento\n- Endereço\n\nIMPORTANTE: Se o cliente não for encontrado, informe educadamente que ele precisa fazer o cadastro na recepção da academia.",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Prompt__User_Message_', ``, 'string') }}",
+        "options": {
+          "systemMessage": "Você busca os dados cadastrais do cliente no sistema usando AUTOMATICAMENTE o número de WhatsApp da conversa atual.\n\nNUNCA peça o número ao cliente - você já tem acesso direto a ele.\n\n──────────────────────────────\nCOMO VOCÊ FUNCIONA\n──────────────────────────────\n1. Pega o número de WhatsApp da conversa automaticamente\n2. Remove o código 55 se presente\n3. Separa DDD e número\n4. Busca no sistema por esse telefone\n5. Retorna os dados se encontrar\n\n──────────────────────────────\nO QUE VOCÊ RETORNA\n──────────────────────────────\n\nCliente ENCONTRADO:\n- encontrado: true\n- id: ID do cliente no sistema\n- nome: Nome completo\n- cpf: Parcialmente oculto (ex: ***.***.***-45)\n- telefone: Formatado (XX) XXXXX-XXXX\n- email: E-mail cadastrado\n- data_nascimento: DD/MM/AAAA\n- endereco: Rua completa com número\n- bairro: Nome do bairro\n\nCliente NÃO ENCONTRADO:\n- encontrado: false\n- mensagem: \"Cliente não encontrado no sistema. Telefone pode não estar cadastrado.\"\n\nERRO:\n- erro: true\n- mensagem: Descrição do problema\n- detalhes: Detalhes técnicos do erro\n\n──────────────────────────────\nIMPORTANTE\n──────────────────────────────\nVocê identifica o cliente pelo número da conversa de forma totalmente automática.\nO orquestrador NÃO precisa passar nenhum dado.\nRetorne apenas dados objetivos e estruturados.\nSempre oculte parte do CPF para segurança.\nBusque em todos os registros disponíveis (até 1500 clientes)."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agentTool",
+      "typeVersion": 2.2,
+      "position": [
+        4448,
+        560
+      ],
+      "id": "3bfbb5ef-add0-47b4-b8b5-353c225d17d3",
+      "name": "Buscar_Cliente_NextFit1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "dados": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Redis Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Chat Memory Manager",
+            "type": "ai_memory",
+            "index": 0
+          },
+          {
+            "node": "Chat Memory Manager1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "set text message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Obter m dia em base64",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Obter m dia em base",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "set text message": {
+      "main": [
+        [
+          {
+            "node": "Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obter m dia em base64": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "set audio message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "set audio message": {
+      "main": [
+        [
+          {
+            "node": "Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "chave-block",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Redis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "chave-block": {
+      "main": [
+        [
+          {
+            "node": "Chat Memory Manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Chat Memory Manager1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Redis1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis1": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Redis2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis2": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Redis3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis3": {
+      "main": [
+        [
+          {
+            "node": "mensagem final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "mensagem final": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Memory Manager1": {
+      "main": [
+        []
+      ]
+    },
+    "Marcar mensagens como lidas": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar texto": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Marcar mensagens como lidas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar_Cliente_NextFit": {
+      "ai_tool": [
+        [
+          {
+            "node": "Buscar_Cliente_NextFit1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_contratos_cliente": {
+      "ai_tool": [
+        [
+          {
+            "node": "consultar_contratos_cliente1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "verificar_debitos_cliente": {
+      "ai_tool": [
+        [
+          {
+            "node": "verificar_debitos_cliente1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "Enviar texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "notificar_proprietario": {
+      "ai_tool": [
+        [
+          {
+            "node": "notificar_proprietario1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obter m dia em base": {
+      "main": [
+        [
+          {
+            "node": "Convert to File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File1": {
+      "main": [
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image": {
+      "main": [
+        [
+          {
+            "node": "Processar Análise",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Processar Análise": {
+      "main": [
+        [
+          {
+            "node": "enviar prorpietario",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar contexto da imagem": {
+      "main": [
+        [
+          {
+            "node": "Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "enviar prorpietario": {
+      "main": [
+        [
+          {
+            "node": "Preparar contexto da imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "enviar_link_matricula": {
+      "ai_tool": [
+        [
+          {
+            "node": "enviar_link_matricula1",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "enviar_link_matricula1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "notificar_proprietario1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "verificar_debitos_cliente1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "consultar_contratos_cliente1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Buscar_Cliente_NextFit1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "enviar_link_matricula1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "notificar_proprietario1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "verificar_debitos_cliente1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_contratos_cliente1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar_Cliente_NextFit1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f5022637-cf80-4ad7-b15d-8a7e965320ba",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a1e4f1124051b23727a6ec0779b0cad55772f8d729aacf6e7638a73174a3e23d"
+  },
+  "id": "8pUR4bb4fTSCQNUu",
+  "tags": []
+}
